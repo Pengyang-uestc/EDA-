@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 # 基于《进阶式挑战性综合项目I中期报告模版.docx》生成中期报告 docx(含封面填写)
-# 用法: python -I build_mid_report.py <模板docx> <正文md> <输出docx> <建模图目录>
+# 用法: python -I build_mid_report.py <模板docx> <正文md> <输出docx> <插图目录>
 # 说明:模板里章末段落自带分节符,填充时先摘下、填完挂回本节最后一段,避免被复制成多份
+#      正文 md 里用 ![图题](文件名) 指定插图,图片放在插图目录
 import sys, io, copy, re, os
 import docx
 from docx.text.paragraph import Paragraph
@@ -47,6 +48,10 @@ def parse():
             i += 1; continue
         if not t or t.startswith("统计："):
             i += 1; continue
+        mi = re.match(r"^!\[(.+?)\]\((.+?)\)", t)     # 正文里的插图:![图题](文件名),图片在插图目录
+        if mi:
+            sec[cur].append(("img", (os.path.join(IMGDIR, mi.group(2)), IMG_W.get(mi.group(2), 5.2), mi.group(1))))
+            i += 1; continue
         if t.startswith("|"):
             rows = []
             while i < len(lines) and lines[i].strip().startswith("|"):
@@ -65,10 +70,9 @@ def parse():
         clean = re.sub(r"`(.+?)`", r"\1", clean)
         sec[cur].append(("p", clean)); i += 1
     return sec
+# 各插图的显示宽度(英寸);图片取自项目组《软件工程与实践大作业》报告的图源
+IMG_W = {"usecases.png": 5.4, "activity.png": 4.9, "packages.png": 5.8, "classes.png": 5.4, "wire_flow.png": 4.3}
 sec = parse()
-sec["1.1"] += [("img", (os.path.join(IMGDIR, "use_case.png"), 5.0, "图 1-1  系统用例图")),
-               ("img", (os.path.join(IMGDIR, "state_diagram.png"), 5.2, "图 1-2  编辑文档状态迁移图")),
-               ("img", (os.path.join(IMGDIR, "data_flow.png"), 5.6, "图 1-3  系统数据流图"))]
 
 # ---------- 打开模板 ----------
 doc = docx.Document(TPL)

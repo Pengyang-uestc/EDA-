@@ -35,3 +35,6 @@ dist/
 
 # Local application distribution
 release/
+
+# Node 依赖(tools/ 下 npm install 生成)
+node_modules/

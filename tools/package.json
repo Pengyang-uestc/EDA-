@@ -1,0 +1,8 @@
+{
+  "name": "myeda-course-tools",
+  "private": true,
+  "description": "结课材料生成工具(答辩 PPT 等)",
+  "dependencies": {
+    "pptxgenjs": "^4.0.1"
+  }
+}

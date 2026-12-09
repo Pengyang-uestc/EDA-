@@ -683,8 +683,7 @@ void MyFrame::OnSimulateStart(wxCommandEvent&){ canvas->StartSim(); simTimer.Sta
 // 仿真波形窗口(任务 A3): 单例,随仿真步进自动刷新
 void MyFrame::OnShowWaveform(wxCommandEvent&)
 {
-    SetStatusText("[debug] F7 handler 触发");
-    if (waveformDlg) { waveformDlg->Raise(); SetStatusText("[debug] 已有窗口,拉起"); return; }
+    if (waveformDlg) { waveformDlg->Raise(); return; }
     waveformDlg = new WaveformDialog(this, canvas);
     waveformDlg->Bind(wxEVT_DESTROY, [this](wxWindowDestroyEvent&){ waveformDlg = nullptr; });
     waveformDlg->Show();

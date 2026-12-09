@@ -64,7 +64,7 @@ const stats = [
   ["227", "项自动化测试全通过", "test_sim 89 + modules 53 + canvas 85"],
   ["4", "大功能模块", "界面 / 画布 / 文件 / 仿真"],
   ["2", "条工业 EDA 互操作链路", "KiCad 与 gEDA 双格式导出"],
-  ["8/8", "pcb-rnd 网络自动布通", "0 短路 · 13 个 Gerber 导出"],
+  ["20/20", "pcb-rnd 飞线自动布通", "全加器 · 0 短路 · 13 个 Gerber"],
 ];
 stats.forEach((st, i) => {
   const x = M + i * 3.13;
@@ -174,7 +174,7 @@ s.addText([
 card(s, M, 5.55, 12.33, 1.0, "FFF4E5");
 s.addText([
   { text: "一次误判的更正:", options: { bold: true } },
-  { text: "曾把“自动布线报 stale”归因为工具缺陷 —— 真实原因是脚本漏了先生成飞线(AddRats);补齐后我方文件与老师参考文件都能布通。" },
+  { text: "曾把“自动布线报 stale”归因为工具缺陷 —— 真实原因是脚本漏了先生成飞线(AddRats);补齐后我方文件全部布通、0 短路,老师参考文件也不再报错。" },
 ], { x: M + 0.2, y: 5.62, w: 11.9, h: 0.85, fontSize: 13, fontFace: F, color: "8A4B08", valign: "middle", margin: 0 });
 pageNum(s, 7);
 
@@ -200,10 +200,10 @@ pageNum(s, 8);
 /* ---------- 9 gEDA 实机验证(王际超 30 秒) ---------- */
 s = p.addSlide(); s.background = { color: C.white };
 title(s, "gEDA 实机验证:pcb-rnd 全网络自动布通",
-  "pcb-rnd 3.1.4 (WSL Ubuntu) 实测 —— 脚本与 GUI 真实操作两条证据链,归档于 任务5实机验证/");
+  "pcb-rnd 3.1.4 (WSL Ubuntu) 实测全加器:10 个网络、20 条飞线全部布通 —— 脚本与 GUI 两条证据链,日志已归档");
 imgBox(s, A("img_geda.png"), M, 1.6, 7.3, 4.9);
 s.addText("全加器 .pcb + .net → 自动布线渲染(红色走线)", { x: M, y: 6.55, w: 7.3, h: 0.35, fontSize: 12, fontFace: F, color: C.mut, align: "center", margin: 0 });
-const gv = [["8/8", "网络布通"], ["0", "短路"], ["68", "段走线 / 0 过孔"], ["13", "个 Gerber 文件"]];
+const gv = [["20/20", "飞线布通"], ["0", "短路"], ["68", "段走线 / 0 过孔"], ["13", "个 Gerber 文件"]];
 gv.forEach((g, i) => {
   const y = 1.75 + i * 1.2;
   card(s, 8.35, y, 4.45, 1.05, i === 0 ? "E6F4F1" : C.lite);
@@ -252,7 +252,7 @@ s.addText([
   { text: "单元 → GUI 自动化 → 端到端 三层验证", options: { bullet: bu(), breakLine: true } },
   { text: "半加器真值表 00/01/10/11 全覆盖", options: { bullet: bu(), breakLine: true } },
   { text: "波形渲染 9 项:逐像素核对跳变沿", options: { bullet: bu(), breakLine: true } },
-  { text: "真实工具实测:pcb-rnd 8/8 布通\nKiCad DRC 0 错误", options: { bullet: bu() } },
+  { text: "真实工具实测:pcb-rnd 20/20 飞线布通\nKiCad DRC 0 错误", options: { bullet: bu() } },
 ], { x: 8.3, y: 2.1, w: 4.5, h: 3.6, fontSize: 13.5, fontFace: F, color: C.txt, margin: 0, paraSpaceAfter: 14 });
 pageNum(s, 11);
 
@@ -262,7 +262,7 @@ title(s, "遇到的困难与解决:先列可选做法,再择优", "全部来自�
 const hard = [
   ["编辑状态跨模块泄漏", "新建工程后只读标志未复位 → 元件放置失败、波形崩溃", "各处补复位只是打补丁 → 收拢到新建/切换工程的统一入口,补回归测试"],
   ["波形窗口不显示/错画", "绘制事件未绑定 + 遮挡面板 + 跳变沿分段错误", "逐处定位修复:绑定 Paint、移除遮挡、重写方波分段;9 项渲染测试 + 像素级核对"],
-  ["gEDA 布线误判", "报 stale 被误归因为工具缺陷;可选:退回人工演示 / 只留 KiCad / 系统性复测", "选复测:定位漏 AddRats;补齐后 8/8 网络布通,我方文件与老师参考文件都能布通"],
+  ["gEDA 布线误判", "报 stale 被误归因为工具缺陷;可选:退回人工演示 / 只留 KiCad / 系统性复测", "选复测:定位漏 AddRats;补齐后我方文件全部布通、0 短路,老师参考文件也不再报错"],
   ["KiCad 布线无效", "初版走线全写同一网络号且穿焊盘,未过 DRC", "改 Lee 网格布线器:真实网络号 + 避让 + 补板框,DRC 0 错误;手工布线不可复现,不采用"],
 ];
 hard.forEach((hh, i) => {
@@ -300,7 +300,7 @@ s = p.addSlide(); s.background = { color: C.bg };
 s.addText("总结", { x: 1.1, y: 0.9, w: 6, h: 0.8, fontSize: 36, bold: true, fontFace: F, color: C.white, margin: 0 });
 s.addText([
   { text: "六个任务全部完成;任务 5(gEDA 定标)全链路实机验证", options: { bullet: bu(), breakLine: true, color: C.white } },
-  { text: "227 项自动化测试全 PASS;KiCad DRC 0 错误;pcb-rnd 8/8 网络布通", options: { bullet: bu(), breakLine: true, color: C.white } },
+  { text: "227 项自动化测试全 PASS;KiCad DRC 0 错误;pcb-rnd 20/20 飞线布通", options: { bullet: bu(), breakLine: true, color: C.white } },
   { text: "分层架构 + 四个设计点的多方案择优 + 真实工具闭环验证", options: { bullet: bu(), breakLine: true, color: C.white } },
   { text: "证据可复现:verify_geda_pcb-rnd.sh / route_half_adder_kicad.py / 任务5实机验证归档", options: { bullet: bu(), color: C.white } },
 ], { x: 1.1, y: 1.9, w: 11, h: 2.2, fontSize: 16, fontFace: F, margin: 0, paraSpaceAfter: 12 });

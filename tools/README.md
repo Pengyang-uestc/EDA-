@@ -11,7 +11,7 @@ Python 3，依赖：python-docx、matplotlib、Pillow、numpy、PyMuPDF、pywin3
 | `diagrams.py` | 画总结报告用的建模图，输出到 `docs/images/diagrams/` | `python -I tools/course_docs/diagrams.py` |
 | `build_report.py` | 把《综设总结报告-初稿.md》填进学校的总结报告模板，生成 docx（保留模板样式与目录域） | 先把官方模板另存为 `tools/course_docs/summary_template.docx`（学校模板不入库），再 `python -I tools/course_docs/build_report.py` |
 | `build_mid_report.py` | 生成中期报告 docx，并填写封面。正文 md 里用 `![图题](文件名)` 指定插图；插图在 `docs/images/midterm/`，取自项目组《软件工程与实践大作业》报告的图源 | `python -I build_mid_report.py <模板docx> <正文md> <输出docx> <插图目录>` |
-| `fill_forms.py` | 预填中期考核表、成绩考核表里由学生填写的部分（分数、评语、签名、所在系别留空） | `python -I fill_forms.py <模板目录> <输出目录>` |
+| `fill_forms.py` | 预填中期考核表、成绩考核表里由学生填写的部分（分数、评语、签名留空；“所在系别”填学院全称，该专业方向下不设系） | `python -I fill_forms.py <模板目录> <输出目录>` |
 | `md2docx.py` | 把课程资料的 md（标题、表格、引用块、列表）转成 docx，再用 `finalize_docx.py` 导出 PDF，方便在手机上看。讲稿的 docx / PDF 就是这样从 `结题答辩逐页讲稿.md` 生成的，改内容只改 md | `python -I tools/course_docs/md2docx.py <输入md> <输出docx>` |
 | `fill_cover.py` | 预填《汇总材料总封面》（装订第一页）；模板用带下划线的制表符画线，填值时去掉制表符、靠补全角空格把横线补到原长 | `python -I fill_cover.py <模板docx> <输出docx>` |
 | `finalize_docx.py` | 用本机 Word 更新目录页码 / 导出 PDF / 逐页统计 | `python -I finalize_docx.py <docx> toc`、`… <docx> pdf <out.pdf>`、`… <pdf> stats` |

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 预填官方《中期考核表》《成绩考核表》中由学生填写的部分
-#   课题名称/指导教师/执行学期/成员学号姓名/各人承担的主要工作;所在系别留空待确认
+#   课题名称/指导教师/执行学期/所在系别/成员学号姓名/各人承担的主要工作
 #   分数、评语、签名一律不填
 # 用法: python -I fill_forms.py <模板目录> <输出目录>
 import sys, os, io, copy
@@ -14,6 +14,7 @@ XS = "{http://www.w3.org/XML/1998/namespace}space"
 TITLE = "EDA工业软件综合训练I"
 TEACHER = "何中海"
 TERM = "2026-2027-1"
+COLLEGE = "信息与软件工程学院"      # 该专业方向下不设系,"所在系别"填学院全称
 MEMBERS = [("2025091601011", "丰鹏扬"), ("2025091601016", "郑晨曦"),
            ("2025091601005", "王际超"), ("2025091601003", "杨谨淳")]
 # 每条控制在一行以内(不超过 15 个汉字宽):互评表每人一行,写长了会把行撑高,整张表从 3 页溢成 4 页
@@ -55,8 +56,24 @@ def set_tc(tc, value, rpr):
     r = OxmlElement("w:r")
     if rpr is not None:
         r.append(copy.deepcopy(rpr))
-    t = OxmlElement("w:t"); t.text = value; t.set(XS, "preserve"); r.append(t)
+    for k, line in enumerate(value.split("\n")):      # 值里带换行时手动折行(窄格子里让两行长短均衡)
+        if k:
+            r.append(OxmlElement("w:br"))
+        t = OxmlElement("w:t"); t.text = line; t.set(XS, "preserve"); r.append(t)
     p.append(r)
+    if "\n" in value:
+        pPr = p.find(qn("w:pPr"))
+        if pPr is None:
+            pPr = OxmlElement("w:pPr"); p.insert(0, pPr)
+        jc = pPr.find(qn("w:jc"))
+        if jc is None:
+            jc = OxmlElement("w:jc")
+            mark = pPr.find(qn("w:rPr"))
+            if mark is not None:
+                mark.addprevious(jc)
+            else:
+                pPr.append(jc)
+        jc.set(qn("w:val"), "center")
 
 def fill_label(tbl, label, value):
     """在文本以 label 开头的单元格之后的那一格写入 value。"""
@@ -73,7 +90,8 @@ def fill_form(path, out):
     done = []
     for _t in d.tables:
         tbl = _t._tbl          # 后面按原始 XML 遍历行与单元格
-        for label, val in (("课题名称", TITLE), ("指导教师", TEACHER), ("执行学期", TERM)):
+        for label, val in (("课题名称", TITLE), ("指导教师", TEACHER), ("执行学期", TERM),
+                           ("所在系别", COLLEGE[:5] + "\n" + COLLEGE[5:])):   # 窄格子放不下一行,手动折成两行并居中
             if fill_label(tbl, label, val):
                 done.append(label)
         # 带“1（组长）”序号的学生表:依次填 2/3 号格

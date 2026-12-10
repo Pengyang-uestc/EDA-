@@ -70,8 +70,9 @@ def parse():
         clean = re.sub(r"`(.+?)`", r"\1", clean)
         sec[cur].append(("p", clean)); i += 1
     return sec
-# 各插图的显示宽度(英寸);图片取自项目组《软件工程与实践大作业》报告的图源
-IMG_W = {"usecases.png": 5.4, "activity.png": 4.9, "packages.png": 5.8, "classes.png": 5.4, "wire_flow.png": 4.3}
+# 各插图的显示宽度(英寸);图片取自项目组《软件工程与实践大作业》报告的图源,其中用例图取 12 月 10 日修订版
+# (其余四张保留 11 月 5 日版:修订版类图、流程图文字太小,缩到版心宽度后印不清,内容也没有变化)
+IMG_W = {"usecases.png": 5.6, "activity.png": 4.9, "packages.png": 5.8, "classes.png": 5.4, "wire_flow.png": 4.3}
 sec = parse()
 
 # ---------- 打开模板 ----------
@@ -137,6 +138,7 @@ def add_image_after(anchor, imgpath, width_in, caption):
     pimg = Paragraph(newp, anchor._parent); set_text(pimg, "")
     pimg.alignment = WD_ALIGN_PARAGRAPH.CENTER
     pimg.paragraph_format.line_spacing = 1.0      # 正文样式是固定行距,不覆盖会把图片裁成一条
+    pimg.paragraph_format.keep_with_next = True   # 图与图题同页
     pimg.add_run().add_picture(imgpath, width=Inches(width_in))
     newp2 = copy.deepcopy(anchor._p); pimg._p.addnext(newp2)
     pcap = Paragraph(newp2, anchor._parent); set_text(pcap, caption)
@@ -164,10 +166,14 @@ def fill(idx, blocks):
                 set_text(anchor, val); first = True
                 if kind == "h":
                     for r in anchor.runs: r.font.bold = True
+                    anchor.paragraph_format.keep_with_next = True       # 小标题与后文同页
                 if kind == "cap":
                     anchor.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                    anchor.paragraph_format.keep_with_next = True       # 表题与表格同页
             else:
                 anchor = new_para_like(anchor, val, bold=(kind == "h"), center=(kind == "cap"))
+                if kind in ("h", "cap"):
+                    anchor.paragraph_format.keep_with_next = True
         elif kind == "table":
             ncol = max(len(r) for r in val)
             tbl = doc.add_table(rows=len(val), cols=ncol); set_table_borders(tbl)
@@ -192,6 +198,12 @@ def fill(idx, blocks):
 
 fill(21, sec["1.1"]); fill(23, sec["1.2"]); fill(25, sec["1.3"])
 fill(28, sec["2.1"]); fill(30, sec["2.2"]); fill(32, sec["ch3"])
+
+# 各节标题是模板段落:与后文同页,避免标题孤零零落在页底
+for idx in (21, 23, 25, 28, 30, 32):
+    prev = paras[idx]._p.getprevious()
+    if prev is not None and prev.tag == qn("w:p"):
+        Paragraph(prev, paras[idx]._parent).paragraph_format.keep_with_next = True
 fill(34, [("p", re.sub(r"^\[\d+\]\s*", "", t)) for kind, t in sec["refs"] if kind == "p"])   # 模板段落自带自动编号,去掉文本里的序号
 
 # 删除模板说明行与第二条示例文献(带分节符的空段落保留)

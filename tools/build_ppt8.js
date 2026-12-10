@@ -254,6 +254,11 @@ s.addText([
   { text: "波形渲染 9 项:逐像素核对跳变沿", options: { bullet: bu(), breakLine: true } },
   { text: "真实工具实测:pcb-rnd 20/20 飞线布通\nKiCad DRC 0 错误", options: { bullet: bu() } },
 ], { x: 8.3, y: 2.1, w: 4.5, h: 3.6, fontSize: 13.5, fontFace: F, color: C.txt, margin: 0, paraSpaceAfter: 14 });
+// 性能数字取自 docs/课程资料/性能实测/(Release 完整两轮中较慢一轮的中位数);大工程等边界写在讲稿 Q&A 里,被问到再展开
+s.addText([
+  { text: "性能实测(Release,两轮):", options: { bold: true, color: C.pri } },
+  { text: "1000 个元件的工程打开加首屏 72 ms · 教学电路单次求值 1–6 微秒 · 300 万步长跑内存持平" },
+], { x: M, y: 6.55, w: W - 2 * M, h: 0.36, fontSize: 12.5, fontFace: F, color: C.mut, margin: 0 });
 pageNum(s, 11);
 
 /* ---------- 12 困难与解决(杨谨淳 40 秒) ---------- */

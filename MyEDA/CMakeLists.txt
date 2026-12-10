@@ -57,6 +57,14 @@ if(MSVC)
     target_compile_options(test_canvas PRIVATE "/source-charset:utf-8")
 endif()
 
+# Performance benchmark (no visible window): cmake --build build --target perf_bench --config Release
+add_executable(perf_bench EXCLUDE_FROM_ALL test/perf_bench.cpp test/perf_bench_canvas.cpp)
+target_include_directories(perf_bench PRIVATE src)
+target_link_libraries(perf_bench PRIVATE ${wxWidgets_LIBRARIES})
+if(MSVC)
+    target_compile_options(perf_bench PRIVATE "/source-charset:utf-8")
+endif()
+
 # Hierarchical subcircuit behavior tests.
 add_executable(test_modules EXCLUDE_FROM_ALL test/test_modules.cpp)
 target_include_directories(test_modules PRIVATE src)

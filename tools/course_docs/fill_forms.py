@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # 预填官方《中期考核表》《成绩考核表》中由学生填写的部分
-#   课题名称/指导教师/执行学期/所在系别/成员学号姓名/各人承担的主要工作
-#   分数、评语、签名一律不填
+#   课题名称/指导教师/执行学期/所在系别/成员学号姓名/各人承担的主要工作/组内贡献互评分
+#   汇总表的分项与总分、评语、签名一律不填(填表说明:分项和总分由指导教师填写)
 # 用法: python -I fill_forms.py <模板目录> <输出目录>
 import sys, os, io, copy
 import docx
@@ -24,6 +24,8 @@ WORK = {
     "王际超": "文件存档、网表、KiCad 与 gEDA 导出",
     "杨谨淳": "仿真引擎、227 项自动化测试",
 }
+# 组内贡献互评分(10 分/人):按 12 月 10 日确认的意见四人都是 10 分,与软工报告的贡献分一致
+SCORES = {"丰鹏扬": "10", "郑晨曦": "10", "王际超": "10", "杨谨淳": "10"}
 
 def tcs(tr):
     return tr.findall(qn("w:tc"))
@@ -49,7 +51,7 @@ def like(el):
             rpr.remove(e)
     return rpr
 
-def set_tc(tc, value, rpr):
+def set_tc(tc, value, rpr, center=False):
     p = tc.find(qn("w:p"))
     for r in p.findall(qn("w:r")):
         p.remove(r)
@@ -61,7 +63,7 @@ def set_tc(tc, value, rpr):
             r.append(OxmlElement("w:br"))
         t = OxmlElement("w:t"); t.text = line; t.set(XS, "preserve"); r.append(t)
     p.append(r)
-    if "\n" in value:
+    if "\n" in value or center:
         pPr = p.find(qn("w:pPr"))
         if pPr is None:
             pPr = OxmlElement("w:pPr"); p.insert(0, pPr)
@@ -103,13 +105,14 @@ def fill_form(path, out):
                 rpr = like(cs[0])
                 set_tc(cs[1], MEMBERS[k][0], rpr); set_tc(cs[2], MEMBERS[k][1], rpr)
                 k += 1
-        # 成绩考核表:汇总表(7 格空行)填学号姓名;互评表(4 格空行)填学号姓名与承担的主要工作
-        hdr = None
+        # 成绩考核表:汇总表(7 格空行)填学号姓名;互评表(4 格空行)填学号姓名、承担的主要工作与互评分
+        hdr = hdr_score = None
         for tr in rows:
             cs = tcs(tr)
             texts = [tc_text(c) for c in cs]
             if "承担的主要工作" in texts:
                 hdr = cs[2]
+                hdr_score = cs[3] if len(cs) > 3 else None
         k7 = k4 = 0
         for tr in rows:
             cs = tcs(tr)
@@ -120,7 +123,10 @@ def fill_form(path, out):
             elif len(cs) == 4 and k4 < len(MEMBERS):
                 rpr = like(hdr) if hdr is not None else None
                 set_tc(cs[0], MEMBERS[k4][0], rpr); set_tc(cs[1], MEMBERS[k4][1], rpr)
-                set_tc(cs[2], WORK[MEMBERS[k4][1]], rpr); k4 += 1
+                set_tc(cs[2], WORK[MEMBERS[k4][1]], rpr)
+                if len(cs) > 3 and SCORES.get(MEMBERS[k4][1]) and hdr_score is not None:
+                    set_tc(cs[3], SCORES[MEMBERS[k4][1]], like(hdr_score), center=True)
+                k4 += 1
         if k:
             done.append("成员表%d行" % k)
         if k7 or k4:

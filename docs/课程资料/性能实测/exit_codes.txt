@@ -1,0 +1,50 @@
+# 各用例的退出码和耗时(0 表示正常结束)
+
+## Release 第 1 轮
+pt01_100 exit=0 (0x0) 1s
+pt01_500 exit=0 (0x0) 1s
+pt01_1000 exit=0 (0x0) 3s
+pt01_10000 exit=0 (0x0) 16s
+reverse_1000 exit=0 (0x0) 7s
+dense_1m exit=0 (0x0) 13s
+dense_6m exit=0 (0x0) 66s
+dense_10m exit=0 (0x0) 1s
+pt03 exit=0 (0x0) 1s
+pt04 exit=0 (0x0) 7s
+pt04paint exit=0 (0x0) 62s
+pt04_3000000 exit=0 (0x0) 171s
+depth_4000 exit=0 (0x0) 0s
+depth_8000 exit=0 (0x0) 1s
+depth_9998 exit=0 (0x0) 1s
+
+## Release 第 2 轮
+pt01_100 exit=0 (0x0) 1s
+pt01_500 exit=0 (0x0) 2s
+pt01_1000 exit=0 (0x0) 3s
+pt01_10000 exit=0 (0x0) 15s
+reverse_1000 exit=0 (0x0) 7s
+dense_1m exit=0 (0x0) 15s
+dense_6m exit=0 (0x0) 67s
+dense_10m exit=0 (0x0) 1s
+pt03 exit=0 (0x0) 1s
+pt04 exit=0 (0x0) 7s
+pt04paint exit=0 (0x0) 61s
+pt04_3000000 exit=0 (0x0) 207s
+depth_4000 exit=0 (0x0) 1s
+depth_8000 exit=0 (0x0) 1s
+depth_9998 exit=0 (0x0) 1s
+
+## Debug 对照(dense_6m 单次要跑十几分钟,未跑)
+pt01_100 exit=0 (0x0) 4s
+pt01_500 exit=0 (0x0) 9s
+pt01_1000 exit=0 (0x0) 17s
+pt01_10000 exit=0 (0x0) 85s
+reverse_1000 exit=0 (0x0) 25s
+dense_1m exit=0 (0x0) 131s
+dense_10m exit=0 (0x0) 1s
+pt03 exit=0 (0x0) 4s
+pt04 exit=0 (0x0) 42s
+depth_2000 exit=0 (0x0) 1s
+depth_4000 exit=0 (0x0) 1s
+depth_6000 exit=0 (0x0) 2s
+depth_9998 exit=0 (0x0) 4s

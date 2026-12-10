@@ -81,6 +81,15 @@ cmake --build MyEDA/build --config Release --target test_sim test_modules test_c
 
 `test_sim` 覆盖逻辑、文件读写与网表，`test_modules` 覆盖层次封装和时序兼容，`test_canvas` 覆盖画布交互。运行画布测试时需要可用的 Windows 桌面。
 
+### 性能基准
+
+```powershell
+cmake --build MyEDA/build --config Release --target perf_bench
+.\MyEDA\build\Release\perf_bench.exe <输出目录> examples pt01_1000
+```
+
+`perf_bench` 生成不同规模的测试工程（非门级联、带密集拐点的大文件），实测打开、首屏绘制、求值、保存和定时步进的耗时，结果追加到 `<输出目录>\perf_bench.log`。窗口不显示，不占用鼠标键盘焦点；用例列表见源文件开头的注释，每个用例单独运行一次。结题实测记录见 [性能实测](docs/课程资料/性能实测/)。
+
 ## 项目资料
 
 - 软件操作、开发协作和课程资料。 [文档索引](docs/README.md)

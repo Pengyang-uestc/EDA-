@@ -276,6 +276,29 @@ for p in _all(doc):
         if '"' in r.text:
             r.text = _smart(r.text)
 
+# 图号、表号、日期里的连字符换成“不换行连字符”:普通连字符允许在行尾断开,
+# 会把“图1-1”拆成“图1-”和“1)”两行
+_NB = re.compile(r"(?<=\d)-(?=\d)")
+_WJ = re.compile(r"(图)(?=\d)")          # “图”与图号之间不允许断行(零宽不断行符 U+FEFF,Word 认它)
+_NBSP = re.compile(r"(表) (?=\d)")       # “表 1-1”里的空格换成不换行空格
+_n_nb = 0
+for p in _all(doc):
+    for r in p.runs:
+        txt = _NBSP.sub("\\1\u00a0", _WJ.sub("\\1\ufeff", r.text))
+        if txt == r.text:
+            continue
+        parts = _NB.split(txt)
+        for child in list(r._r):
+            if child.tag != qn("w:rPr"):
+                r._r.remove(child)
+        for i, part in enumerate(parts):
+            if i:
+                r._r.append(OxmlElement("w:noBreakHyphen"))
+                _n_nb += 1
+            if part:
+                t = OxmlElement("w:t"); t.set(qn("xml:space"), "preserve"); t.text = part; r._r.append(t)
+print("不换行连字符:", _n_nb)
+
 h1 = doc.styles["Heading 1"]
 for p in doc.paragraphs:
     if p.text.strip() in ("目 录", "目录") and p.style.name.startswith("Heading"):

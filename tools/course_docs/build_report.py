@@ -170,6 +170,7 @@ def add_image_after(anchor, imgpath, width_in, caption):
     set_text(pimg, "")
     pimg.alignment = WD_ALIGN_PARAGRAPH.CENTER
     pimg.paragraph_format.line_spacing = 1.0   # 防止正文样式固定行距把图片裁成一条
+    pimg.paragraph_format.keep_with_next = True   # 图题必须紧跟图片,不能被分到下一页
     run = pimg.add_run()
     run.add_picture(imgpath, width=Inches(width_in))
     newp2 = copy.deepcopy(anchor._p)
@@ -299,6 +300,32 @@ for _p in _all_paragraphs(doc):
         if '"' in _r.text:
             _r.text = _smart(_r.text)
 
+# 图号、表号、日期里的连字符换成“不换行连字符”:普通连字符允许在行尾断开,
+# 会把“图1-1”拆成“图1-”和“1)”两行
+_NB = re.compile(r"(?<=\d)-(?=\d)")
+_WJ = re.compile(r"(图)(?=\d)")          # “图”与图号之间不允许断行
+_NBSP = re.compile(r"(表) (?=\d)")       # “表 1-1”里的空格换成不换行空格
+_CIT = re.compile(r" (\[\d+\])")         # 文献标注与前面的词之间不拆开,免得“[9]。”单独占一行
+from docx.oxml.ns import qn as _qnb
+from docx.oxml import OxmlElement as _OEnb
+_n_nb = 0
+for _p in _all_paragraphs(doc):
+    for _r in _p.runs:
+        _t = _CIT.sub("\u00a0\\1", _NBSP.sub("\\1\u00a0", _WJ.sub("\\1\ufeff", _r.text)))
+        if _t == _r.text:
+            continue
+        parts = _NB.split(_t)
+        for child in list(_r._r):
+            if child.tag != _qnb("w:rPr"):
+                _r._r.remove(child)
+        for i, part in enumerate(parts):
+            if i:
+                _r._r.append(_OEnb("w:noBreakHyphen"))
+                _n_nb += 1
+            if part:
+                t = _OEnb("w:t"); t.set(_qnb("xml:space"), "preserve"); t.text = part; _r._r.append(t)
+print("no-break hyphens:", _n_nb)
+
 # “目 录”标题本身不进目录:Word 会丢弃标题段落上的大纲级别覆盖,
 # 所以给它换一个外观与 Heading 1 相同、但不属于标题样式的自定义样式
 from docx.oxml.ns import qn as _qn
@@ -317,6 +344,21 @@ for p in doc.paragraphs:
     if p.text.strip() in ("目 录", "目录"):
         p._p.find(_qn("w:pPr")).find(_qn("w:pStyle")).set(_qn("w:val"), doc.styles["目录标题"].style_id)
         break
+
+# “与下段同页”只保留给三类段落:标题、表格前的引导句、图片(图题紧跟图片)。
+# fill() 给表格前的段落设了 keep_with_next,而其后的段落都是深拷贝它得来的,会把整章串成一条
+# “必须同页”的链,Word 只好在半页处硬断(第一章末尾曾因此空出大半页、标题孤零零留在页尾),这里统一重设。
+def _next_is_table(p):
+    nxt = p._p.getnext()
+    return nxt is not None and nxt.tag == _qn("w:tbl")
+_n_keep = 0
+for _p in doc.paragraphs:
+    _is_img = bool(_p._p.findall(".//" + _qn("w:drawing")))
+    _is_heading = _p.style is not None and _p.style.name.lower().startswith("heading")
+    _keep = bool(_is_img or _is_heading or _next_is_table(_p))
+    _p.paragraph_format.keep_with_next = _keep
+    _n_keep += _keep
+print("keep_with_next paragraphs:", _n_keep)
 
 doc.save(OUT)
 print("saved:", OUT)

@@ -1,0 +1,36 @@
+任务5 实机验证复跑汇总（2026-12-12，WSL Ubuntu-24.04，pcb-rnd 3.1.4，kicad-cli 10.0.8）
+全部用 tools/verify_geda_pcb-rnd.sh 在同一台机器上连续跑出，原始 pcb-rnd 输出见本目录各 .log 文件。
+
+== pcb-rnd-全加器-脚本.log
+   输入: 仓库样例 examples/subcircuits/gEDA导出/full_adder.net + .pcb，tools/verify_geda_pcb-rnd.sh
+   SHORT 警告数: 0
+   飞线: 20 条 | 布通: 20 of 20
+== pcb-rnd-半加器-界面导出.log
+   输入: 本目录上一级的 MyEDA菜单导出.net + .pcb（11 月 26 日界面真实导出），同一脚本
+   SHORT 警告数: 0
+   飞线: 8 条 | 布通: 8 of 8
+== pcb-rnd-老师样例.log
+   输入: 老师参考样例 任务5参考-gEDA/样例文件/full_adder.net + .pcb，同一脚本
+   SHORT 警告数: 140
+   飞线: 5 条 | 布通: 5 of 5
+== pcb-rnd-早期放大100倍.log
+   输入: Git 提交 53b567f 时的 examples/subcircuits/gEDA导出/full_adder.net + .pcb（坐标被放大 100 倍的那一版），同一脚本
+   SHORT 警告数: 988
+   飞线: 10 条 | 布通: 未报告（布线中止，只新增 0 段走线）
+
+脚本另给出的统计（走线、过孔数取自当次运行保存的 fa_routed.pcb；Gerber 数取自当次脚本输出）:
+   全加器(脚本): 68 段走线, 0 过孔, 13 个 Gerber
+   半加器(界面导出): 27 段走线, 0 过孔, 13 个 Gerber
+   老师样例: 4 段走线, 0 过孔, 13 个 Gerber
+   早期放大 100 倍版本: 0 段走线, 0 过孔, 12 个 Gerber（短路 988 处，无法布线）
+
+== KiCad 布线板 DRC（kicad-cli pcb drc --format json --severity-all，原始报告见 kicad-drc.json）
+   对象: docs/images/screenshots/routed_half_adder.kicad_pcb
+   错误(error)数: 0 | 未连通项: 0 | 警告(warning)数: 8
+   warning / lib_footprint_issues: 6 条
+   warning / silk_overlap: 2 条
+   走线段总数: 110
+   网络 Net-(U2-Pad1): 51 段
+   网络 Net-(U1-Pad1): 25 段
+   网络 Net-(U4-Pad3): 22 段
+   网络 Net-(U3-Pad3): 12 段

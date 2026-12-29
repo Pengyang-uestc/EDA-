@@ -11,7 +11,7 @@ from docx.oxml import OxmlElement
 TPL, OUT = sys.argv[1], sys.argv[2]
 XS = "{http://www.w3.org/XML/1998/namespace}space"
 
-TITLE = "EDA工业软件综合训练I"
+TITLE = "电路原理图编辑器设计与实现"
 TEACHER = "何中海"
 TERM = "2026-2027-1"
 COLLEGE = "信息与软件工程学院"      # 该专业方向下不设系,"所在系别"填学院全称

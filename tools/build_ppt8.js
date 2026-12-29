@@ -45,7 +45,7 @@ function card(s, x, y, w, h, fill) {
 let s = p.addSlide(); s.background = { color: C.bg };
 s.addText("MyEDA", { x: 1.1, y: 1.5, w: 11, h: 1.3, fontSize: 64, bold: true, fontFace: F, color: C.white, margin: 0 });
 s.addText("数字电路原理图编辑与组合逻辑仿真软件", { x: 1.15, y: 2.9, w: 11, h: 0.55, fontSize: 22, fontFace: F, color: "9DC3E6", margin: 0 });
-s.addText("进阶式挑战性综合项目 I · 结题答辩 · 课题：EDA工业软件综合训练I", { x: 1.15, y: 3.55, w: 11.6, h: 0.4, fontSize: 14.5, fontFace: F, color: C.acc, margin: 0 });
+s.addText("进阶式挑战性综合项目 I · 结题答辩 · 课题：电路原理图编辑器设计与实现", { x: 1.15, y: 3.55, w: 11.6, h: 0.4, fontSize: 14.5, fontFace: F, color: C.acc, margin: 0 });
 s.addText([
   { text: "小组成员", options: { color: "9DC3E6", breakLine: true } },
   { text: "丰鹏扬(组长) · 郑晨曦 · 王际超 · 杨谨淳", options: { color: C.white, bold: true } },
@@ -151,7 +151,7 @@ decisions.forEach((d, i) => {
   s.addText(d[1], { x: M + 3.1, y: y + 0.1, w: 3.75, h: 0.92, fontSize: 11, fontFace: F, color: C.mut, valign: "middle", margin: 0, lineSpacingMultiple: 1.1 });
   s.addText(d[2], { x: M + 7.0, y: y + 0.1, w: 5.2, h: 0.92, fontSize: 12, fontFace: F, color: C.txt, valign: "middle", margin: 0, lineSpacingMultiple: 1.1 });
 });
-s.addText("界面框架 wxWidgets 为任务书指定;渲染采用静态场景缓存 + 双缓冲。", { x: M, y: 7.0, w: 11.5, h: 0.3, fontSize: 11.5, fontFace: F, color: C.mut, margin: 0 });
+s.addText("界面框架 wxWidgets 取自课程基础工具软件清单;渲染采用静态场景缓存 + 双缓冲。", { x: M, y: 7.0, w: 11.5, h: 0.3, fontSize: 11.5, fontFace: F, color: C.mut, margin: 0 });
 pageNum(s, 6);
 
 /* ---------- 7 任务5 定标与链路(王际超 35 秒) ---------- */
